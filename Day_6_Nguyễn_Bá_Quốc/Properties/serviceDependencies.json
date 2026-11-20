@@ -1,0 +1,8 @@
+{
+  "dependencies": {
+    "mssql1": {
+      "type": "mssql",
+      "connectionId": "ConnectionStrings:Day_6_Nguyễn_Bá_QuốcContext"
+    }
+  }
+}

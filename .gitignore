@@ -1,0 +1,19 @@
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# .NET build output
+**/bin/
+**/obj/
+
+# Test results
+TestResults/
+*.trx
+
+# User-specific generated files
+*.userprefs
+
+# OS files
+.DS_Store
+Thumbs.db
