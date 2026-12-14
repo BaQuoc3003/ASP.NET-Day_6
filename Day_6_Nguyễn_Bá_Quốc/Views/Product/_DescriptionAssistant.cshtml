@@ -1,0 +1,72 @@
+<div class="mt-2 p-3 border rounded bg-light" data-description-assistant>
+    <div class="d-flex align-items-center justify-content-between gap-2">
+        <strong>Trợ lý AI</strong>
+        <button type="button" class="btn btn-outline-primary btn-sm" data-suggest-description>
+            Gợi ý mô tả bằng AI
+        </button>
+    </div>
+    <div class="small text-muted mt-1">Mô tả được tạo để tham khảo và chưa được lưu tự động.</div>
+    <div class="alert alert-danger mt-2 d-none" role="alert" data-assistant-error></div>
+    <div class="mt-2 d-none" data-assistant-result>
+        <label class="form-label" for="suggested-description">Mô tả gợi ý</label>
+        <textarea id="suggested-description" class="form-control" rows="4" readonly data-suggested-description></textarea>
+        <button type="button" class="btn btn-success btn-sm mt-2" data-use-description>
+            Dùng mô tả này
+        </button>
+    </div>
+</div>
+
+<script>
+    (() => {
+        const assistant = document.querySelector('[data-description-assistant]');
+        const button = assistant.querySelector('[data-suggest-description]');
+        const result = assistant.querySelector('[data-assistant-result]');
+        const suggestedDescription = assistant.querySelector('[data-suggested-description]');
+        const error = assistant.querySelector('[data-assistant-error]');
+        const nameInput = document.getElementById('Name');
+        const priceInput = document.getElementById('Price');
+        const descriptionInput = document.getElementById('Description');
+        const token = document.querySelector('input[name="__RequestVerificationToken"]');
+
+        button.addEventListener('click', async () => {
+            error.classList.add('d-none');
+            result.classList.add('d-none');
+            button.disabled = true;
+            button.textContent = 'Đang tạo mô tả...';
+
+            try {
+                const response = await fetch('@Url.Action("SuggestDescription", "Product")', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'RequestVerificationToken': token.value
+                    },
+                    body: JSON.stringify({
+                        name: nameInput.value,
+                        price: Number.parseFloat(priceInput.value) || 0
+                    })
+                });
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Không thể tạo mô tả sản phẩm.');
+                }
+
+                suggestedDescription.value = data.description;
+                result.classList.remove('d-none');
+            } catch (exception) {
+                error.textContent = exception.message;
+                error.classList.remove('d-none');
+            } finally {
+                button.disabled = false;
+                button.textContent = 'Gợi ý mô tả bằng AI';
+            }
+        });
+
+        assistant.querySelector('[data-use-description]').addEventListener('click', () => {
+            descriptionInput.value = suggestedDescription.value;
+            descriptionInput.dispatchEvent(new Event('input', { bubbles: true }));
+            descriptionInput.focus();
+        });
+    })();
+</script>
